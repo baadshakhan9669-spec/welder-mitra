@@ -75,8 +75,9 @@ async function demoSubmit(e){
   e.preventDefault();
   const f=e.target;
   const box=f.closest('.modal,.modal-box,[role=dialog]')||f;
-  if(!box.textContent.includes('वेल्डर के रूप में')){
-अपनी जानकारी भरें। इसे नजदीकी ग्राहकों तक पहुँचाने के लिए इस्तेमाल किया जाएगा।  }
+ if(!box.textContent.includes('वेल्डर के रूप में')){
+  alert('धन्यवाद! यह डेमो फॉर्म है। अभी जानकारी सेव या भेजी नहीं गई है।');closeModal();return;
+}
   const v=[...f.querySelectorAll('input,select,textarea')].map(x=>x.value.trim());
   const [name,phone,service,city]=v;
   if(!name||!/^[0-9]{10}$/.test(phone)){alert('कृपया नाम और 10 अंकों का सही मोबाइल नंबर भरें।');return;}
