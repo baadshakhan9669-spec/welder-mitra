@@ -69,7 +69,22 @@ else if(type==='customer'){title.textContent='अपना काम पोस�
 else{title.textContent='वेल्डर से संपर्क';desc.textContent='संपर्क सुविधा लाइव होने पर यहाँ से अनुरोध भेज सकेंगे।';extra.innerHTML='<label>शहर / पिनकोड</label><input placeholder="आपका शहर या पिनकोड">';}
 m.classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
-function demoSubmit(e){e.preventDefault();alert('धन्यवाद! यह डेमो फॉर्म है। अभी जानकारी सेव या भेजी नहीं गई है।');closeModal()}
+const sb=supabase.createClient('https://ctkwwwkbtvyeqomzdrcp.supabase.co','sb_publishable_BkglLHYX09RynjsRQWJ84Q_JRZ7IE1B');
+async function demoSubmit(e){
+  e.preventDefault();
+  const f=e.target;
+  const box=f.closest('.modal,.modal-box,[role=dialog]')||f;
+  if(!box.textContent.includes('वेल्डर के रूप में')){
+    alert('धन्यवाद! यह डेमो फॉर्म है। अभी जानकारी सेव या भेजी नहीं गई है।');closeModal();return;
+  }
+  const v=[...f.querySelectorAll('input,select,textarea')].map(x=>x.value.trim());
+  const [name,phone,service,city]=v;
+  if(!name||!/^[0-9]{10}$/.test(phone)){alert('कृपया नाम और 10 अंकों का सही मोबाइल नंबर भरें।');return;}
+  const {error}=await sb.from('welders').insert({name,phone,service,city});
+  if(error){alert('माफ़ कीजिए, जानकारी सेव नहीं हो पाई। कृपया दोबारा कोशिश करें।');console.error(error);return;}
+  alert('धन्यवाद! आपकी जानकारी सेव हो गई है।');
+  f.reset();closeModal();
+}
 function pick(s){document.getElementById('service').value=s}
 function searchWorkers(){const s=document.getElementById('service').value,c=document.getElementById('city').value.trim().toLowerCase();let count=0;document.querySelectorAll('.worker').forEach(card=>{const okS=!s||card.dataset.service.includes(s);card.style.display=okS?'block':'none';if(okS)count++});document.getElementById('resultText').textContent=(c?'शहर/पिनकोड: '+c+' · ':'')+(s?'सेवा: '+s+' · ':'')+count+' डेमो प्रोफाइल दिखाई जा रही हैं। शहर के आधार पर असली खोज लाइव सिस्टम में जुड़ेगी।';document.getElementById('workers').scrollIntoView({behavior:'smooth'})}
 </script>
